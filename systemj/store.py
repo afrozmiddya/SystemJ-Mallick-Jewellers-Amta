@@ -115,6 +115,10 @@ if existing then
   return {'replay', existing}
 end
 
+if count == 0 then
+  return {'empty', ''}
+end
+
 for i = 0, count - 1 do
   local base = 5 + (i * 3)
   local eid = ARGV[base]
@@ -431,6 +435,9 @@ class SQLiteStore:
                 (self.campaign_id, request_id),
             ).fetchone()
             pool, by_id = self._full_pool_locked(conn)
+            if not pool:
+                conn.execute("COMMIT")
+                return {"status": "empty"}
             if existing:
                 eid = existing[0]
                 item = by_id.get(eid)
@@ -662,7 +669,7 @@ class SQLiteStore:
                     "lang_switch_en": int(self._meta_get(conn, "stat:lang_switch_en", "0")),
                     "lang_switch_bn": int(self._meta_get(conn, "stat:lang_switch_bn", "0")),
                 },
-                "exhausted": remaining == 0,
+                "exhausted": bool(pool) and remaining == 0,
                 "activity": activity,
                 "inventory": inventory,
             }
@@ -1027,7 +1034,7 @@ class UpstashRedisStore:
                 "lang_switch_en": _stat("lang_switch_en"),
                 "lang_switch_bn": _stat("lang_switch_bn"),
             },
-            "exhausted": remaining == 0,
+            "exhausted": bool(pool) and remaining == 0,
             "activity": activity,
             "inventory": inventory,
         }

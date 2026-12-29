@@ -134,12 +134,12 @@
       <div class="metric-card">
         <p class="metric-label">Unique Drafts Issued</p>
         <p class="metric-value" id="m-issued">{{ dashboard.stats.drafts_issued }}</p>
-        <p class="metric-hint">Reserved, non-repeating IDs</p>
+        <p class="metric-hint">All time, including removed starters</p>
       </div>
       <div class="metric-card">
         <p class="metric-label">Remaining Starters</p>
         <p class="metric-value" id="m-remaining">{{ dashboard.stats.remaining_drafts }}</p>
-        <p class="metric-hint" id="m-total-hint">of {{ dashboard.stats.total_inventory }} total</p>
+        <p class="metric-hint" id="m-total-hint">{% if dashboard.stats.total_inventory %}of {{ dashboard.stats.total_inventory }} total{% else %}Customers write their own reviews{% endif %}</p>
       </div>
       <div class="metric-card">
         <p class="metric-label">Clipboard Copies</p>
@@ -164,6 +164,20 @@
         </div>
       </div>
     </section>
+
+    {% if promotions %}
+    <details class="card promotions">
+      <summary class="card-title">Promotional messages ({{ promotions|length }})</summary>
+      <p class="card-sub">Only admins can see these messages. They are excluded from customer review drafts.</p>
+      <input class="input" id="promo-search" type="search" aria-label="Search promotional messages" placeholder="Search by number or text…">
+      <p id="promo-count" class="metric-hint" role="status">{{ promotions|length }} messages</p>
+      <div class="promo-list">
+        {% for item in promotions %}
+        <article><strong>{{ item.id }}</strong><p>{{ item.text }}</p></article>
+        {% endfor %}
+      </div>
+    </details>
+    {% endif %}
 
     <!-- Inventory Manager & Activity Feed -->
     <section class="workspace-grid">

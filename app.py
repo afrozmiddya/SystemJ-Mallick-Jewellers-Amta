@@ -33,7 +33,7 @@ from systemj.auth import (
     verify_password,
 )
 from systemj.config import Settings, load_settings
-from systemj.inventory import load_base_pool, load_brand
+from systemj.inventory import load_catalog, load_brand
 from systemj.qr import render_qr_png, render_qr_svg
 from systemj.store import (
     DuplicateStarterError,
@@ -68,7 +68,7 @@ def _wants_json() -> bool:
 def create_app(config_overrides: dict[str, Any] | None = None) -> Flask:
     settings = load_settings(config_overrides)
     brand = load_brand(settings.brand_path)
-    base_pool = load_base_pool(settings.reviews_path)
+    base_pool, promotions = load_catalog(settings.reviews_path)
     store = create_store(settings, base_pool)
 
     flask_app = Flask(
@@ -445,6 +445,7 @@ def create_app(config_overrides: dict[str, Any] | None = None) -> Flask:
             customer_url=cfg.customer_url,
             dashboard=dashboard,
             admin_cfg=admin_cfg,
+            promotions=promotions,
         )
 
     @flask_app.get("/admin/api/dashboard")

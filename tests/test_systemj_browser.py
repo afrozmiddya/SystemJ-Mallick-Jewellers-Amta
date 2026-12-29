@@ -104,6 +104,13 @@ def test_admin_flow_metrics_qr_inventory_and_responsiveness(live_systemj, browse
     assert page.locator("#download-svg-btn").is_visible()
     assert page.locator("#customer-url-input").input_value() == "https://systemj-mallick-jewellers-amta.vercel.app/r"
 
+    assert page.locator("#exhausted-banner").is_hidden()
+    page.locator(".promotions summary").click()
+    assert page.locator(".promo-list article").count() == 170
+    page.locator("#promo-search").fill("amta-copy-170")
+    assert page.locator(".promo-list article:visible").count() == 1
+    page.locator(".promotions summary").click()
+
     # Add a custom neutral starter from UI
     page.locator("#new-en").fill("I stopped by Mallick Jewellers while visiting Amta.")
     page.locator("#new-bn").fill("আমি আমতায় এসে মল্লিক জুয়েলার্সে এসেছিলাম।")

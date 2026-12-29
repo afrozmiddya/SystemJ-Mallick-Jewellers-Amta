@@ -69,6 +69,12 @@ def test_amta_inventory(tmp_path):
     response = client.post("/api/preview", json={"id": str(uuid.uuid4()), "lang": "bn"})
     assert response.get_json() == {"empty": True, "status": "empty"}
 
+    dash = client.get("/admin/api/dashboard").get_json()
+    assert not dash["exhausted"]
+    assert dash["stats"]["exhausted_hits"] == 0
+    assert b"amta-copy-001" not in client.get("/r").data
+    assert b"amta-copy-001" in client.get("/admin").data
+
     # Custom validator still rejects duplicates and unverified claims when enforce_neutral=True
     with pytest.raises(ValueError, match="unverified claim"):
         validate_pool(
