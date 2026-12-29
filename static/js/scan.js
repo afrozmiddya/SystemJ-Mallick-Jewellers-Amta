@@ -7,7 +7,7 @@
   const CFG = JSON.parse(cfgEl.textContent);
 
   const STORAGE_REQ = "systemj_req_id_v1";
-  const STORAGE_DRAFT = "systemj_draft_v1";
+  const STORAGE_DRAFT = "systemj_draft_v2";
   const STORAGE_LANG = "systemj_lang_v1";
   const STORAGE_EDITED = "systemj_edited_v1";
 
@@ -26,7 +26,7 @@
       steps: "On Google: paste your words, choose your stars, and tap Post.",
       profile: "If the review box doesn’t open, view Google profile",
       empty:
-        "All starter notes have been used. Write your own words here or open Google directly.",
+        "Describe your visit in your own words or open Google directly.",
       unavailable:
         "A starter could not be loaded right now. Write freely here or open Google directly.",
       copyFail:
@@ -46,7 +46,7 @@
       steps: "Google-এ লেখাটি পেস্ট করুন, স্টার বেছে নিয়ে Post চাপুন।",
       profile: "রিভিউ বক্স না খুললে আমাদের Google প্রোফাইল দেখুন",
       empty:
-        "সব খসড়া ব্যবহৃত হয়েছে। এখানে নিজের ভাষায় লিখুন অথবা সরাসরি Google খুলুন।",
+        "নিজের ভাষায় আপনার অভিজ্ঞতা লিখুন অথবা সরাসরি Google খুলুন।",
       unavailable:
         "এই মুহূর্তে খসড়া আনা যায়নি। এখানে নিজের ভাষায় লিখুন অথবা সরাসরি Google খুলুন।",
       copyFail:

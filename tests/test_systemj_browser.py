@@ -144,7 +144,8 @@ def test_customer_responsive_above_fold_cta(live_systemj, browser, width: int, h
     page.wait_for_function("() => !document.getElementById('draft-text').disabled")
 
     assert page.evaluate("() => document.documentElement.scrollWidth > window.innerWidth") is False
-    assert page.locator("#draft-text").input_value().strip() != ""
+    assert page.locator("#draft-text").input_value() == ""
+    assert page.locator("#copy-btn").is_disabled()
 
     # Primary Copy & Continue CTA visible above the fold on 375x667, 390x844, 1920x1080
     if height >= 640:
@@ -164,6 +165,10 @@ def test_customer_bengali_refresh_edit_clipboard_success_and_failure(live_system
     ctx_adm = browser.new_context()
     p_adm = ctx_adm.new_page()
     _admin_login_and_activate(p_adm, srv.url)
+    p_adm.locator("#new-en").fill("My visit to Mallick Jewellers in Amta.")
+    p_adm.locator("#new-bn").fill("আমতায় মল্লিক জুয়েলার্সে আমার অভিজ্ঞতা।")
+    p_adm.locator('#add-starter-form button[type="submit"]').click()
+    p_adm.locator("#add-msg.is-ok").wait_for(state="visible")
     ctx_adm.close()
 
     # 1. Bengali detection + refresh persistence + language switch + real clipboard copy & redirect

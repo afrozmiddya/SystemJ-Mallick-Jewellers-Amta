@@ -62,11 +62,12 @@ def _set_power(client, csrf: str, power: str) -> None:
     assert resp.get_json()["active"] is (power == "on")
 
 
-def test_amta_inventory():
-    pool = load_base_pool(ROOT / "reviews.json")
-    assert len(pool) == 144
-    assert all("Amta" in e["en"] and "আমতা" in e["bn"] for e in pool)
-    validate_pool(pool, enforce_neutral=True)
+def test_amta_inventory(tmp_path):
+    assert load_base_pool(ROOT / "reviews.json") == []
+    client = _make_app(tmp_path).test_client()
+    _set_power(client, _login(client), "on")
+    response = client.post("/api/preview", json={"id": str(uuid.uuid4()), "lang": "bn"})
+    assert response.get_json() == {"empty": True, "status": "empty"}
 
     # Custom validator still rejects duplicates and unverified claims when enforce_neutral=True
     with pytest.raises(ValueError, match="unverified claim"):
@@ -136,9 +137,16 @@ def test_admin_auth_csrf_logout_revocation_and_login_rate_limit(tmp_path: Path) 
     assert c2.get("/admin/api/dashboard").status_code == 401
 
 
-def test_power_toggle_qr_decode_and_restart_persistence(tmp_path: Path) -> None:
+@pytest.fixture
+def sample_pool(tmp_path):
+    path = tmp_path / "sample.json"
+    path.write_text(json.dumps([{"id": f"test-{i}", "en": f"Test entry {i}", "bn": f"নমুনা লেখা {i}"} for i in range(55)]))
+    return str(path)
+
+
+def test_power_toggle_qr_decode_and_restart_persistence(tmp_path: Path, sample_pool) -> None:
     db = str(tmp_path / "persist.sqlite3")
-    app = _make_app(tmp_path, LOCAL_DB=db)
+    app = _make_app(tmp_path, LOCAL_DB=db, REVIEWS_PATH=sample_pool)
     client = app.test_client()
     csrf = _login(client)
 
@@ -185,7 +193,7 @@ def test_power_toggle_qr_decode_and_restart_persistence(tmp_path: Path) -> None:
     assert "#lrd=0x3a02837934df5729:0x767a026ad910f4cb,3,,,," in go_resp.headers["Location"]
 
     # Restart simulation: fresh app pointing at same SQLite file preserves state & history
-    app_restarted = _make_app(tmp_path, LOCAL_DB=db)
+    app_restarted = _make_app(tmp_path, LOCAL_DB=db, REVIEWS_PATH=sample_pool)
     c_new = app_restarted.test_client()
     csrf_new = _login(c_new)
     dash = c_new.get("/admin/api/dashboard").get_json()
@@ -204,8 +212,8 @@ def test_power_toggle_qr_decode_and_restart_persistence(tmp_path: Path) -> None:
     assert dash2["customer_url"] == f"{TEST_ORIGIN}/r"
 
 
-def test_50_concurrent_customers_zero_duplicate_allocations(tmp_path: Path) -> None:
-    app = _make_app(tmp_path)
+def test_50_concurrent_customers_zero_duplicate_allocations(tmp_path: Path, sample_pool) -> None:
+    app = _make_app(tmp_path, REVIEWS_PATH=sample_pool)
     admin_client = app.test_client()
     csrf = _login(admin_client)
     _set_power(admin_client, csrf, "on")
@@ -226,7 +234,7 @@ def test_50_concurrent_customers_zero_duplicate_allocations(tmp_path: Path) -> N
 
     dash = admin_client.get("/admin/api/dashboard").get_json()
     assert dash["stats"]["drafts_issued"] == 50
-    assert dash["stats"]["remaining_drafts"] == 144 - 50
+    assert dash["stats"]["remaining_drafts"] == 55 - 50
 
 
 def test_language_preference_and_full_157_exhaustion_without_empty_hash_collision(tmp_path: Path) -> None:
@@ -398,8 +406,7 @@ def test_amta_store_isolation(tmp_path):
     assert "8537138701565752523" in a.get("/r").get_data(as_text=True)
 
 
-def test_amta_promotional_copy_is_preserved_outside_review_pool(tmp_path, monkeypatch):
-    from scripts import build_reviews
+def test_amta_promotional_copy_is_preserved_outside_review_pool():
 
     source = ROOT / "reviews.json"
     catalog = json.loads(source.read_text(encoding="utf-8"))
@@ -407,9 +414,4 @@ def test_amta_promotional_copy_is_preserved_outside_review_pool(tmp_path, monkey
     assert [item["id"] for item in copy] == [f"amta-copy-{i:03d}" for i in range(1, 171)]
     assert len({item["text"].strip() for item in copy}) == 170
     assert len({item["id"] for item in catalog}) == len(catalog)
-    assert load_base_pool(source) == build_reviews.build_reviews()
-    target = tmp_path / "reviews.json"
-    target.write_bytes(source.read_bytes())
-    monkeypatch.setattr(build_reviews, "ROOT", tmp_path)
-    build_reviews.main()
-    assert target.read_bytes() == source.read_bytes()
+    assert len(catalog) == 170

@@ -230,7 +230,7 @@ def load_base_pool(path: Path) -> list[dict[str, str]]:
     # Only visit starters are eligible for the Google review flow.
     if isinstance(raw, list):
         raw = [item for item in raw if not isinstance(item, dict) or "kind" not in item]
-    return validate_pool(raw, min_entries=1, enforce_neutral=False)
+    return validate_pool(raw, min_entries=0, enforce_neutral=False)
 
 
 def load_brand(path: Path) -> dict[str, Any]:
