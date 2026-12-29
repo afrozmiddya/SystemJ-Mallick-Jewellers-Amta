@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Mallick Jewellers">
+  <rect width="64" height="64" rx="16" fill="#0F3527"/>
+  <rect x="4.5" y="4.5" width="55" height="55" rx="12" fill="none" stroke="#C8A55C" stroke-width="1.6"/>
+  <path d="M18 43V21h4.6l9.4 13.8L41.4 21H46v22h-4.5V28.4L33.2 40h-2.4l-8.3-11.6V43H18z" fill="#FAF6EE"/>
+  <circle cx="32" cy="14" r="2.2" fill="#C8A55C"/>
+</svg>

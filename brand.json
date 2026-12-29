@@ -1,0 +1,20 @@
+{
+  "project": "SystemJ",
+  "developer": "pixoraa.ai",
+  "business": {
+    "en": "Mallick Jewellers",
+    "bn": "মল্লিক জুয়েলার্স"
+  },
+  "branch": {
+    "en": "Amta, Howrah",
+    "bn": "আমতা, হাওড়া"
+  },
+  "category": {
+    "en": "Gold, Silver & Diamond Jewellery",
+    "bn": "সোনা, রূপা ও হীরার গয়না"
+  },
+  "location": "Amta, Howrah, West Bengal, India",
+  "review_url": "https://www.google.com/search?q=mallick+jewellers+amta#lrd=0x3a02837934df5729:0x767a026ad910f4cb,3,,,,",
+  "profile_url": "https://www.google.com/maps?cid=8537138701565752523",
+  "policy_url": "https://support.google.com/contributionpolicy/answer/7400114?hl=en"
+}

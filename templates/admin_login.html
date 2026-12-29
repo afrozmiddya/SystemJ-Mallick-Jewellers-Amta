@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin Sign In · {{ brand.branch.en }}</title>
+  <link rel="icon" href="{{ url_for('static', filename='mark.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body class="login-body">
+  <main class="login-card">
+    <div class="login-brand">
+      <img src="{{ url_for('static', filename='mark.svg') }}" alt="" width="46" height="46">
+      <div>
+        <h1>{{ brand.business.en }}</h1>
+        <p>{{ brand.branch.en }} · Owner Control Panel</p>
+      </div>
+    </div>
+
+    <form method="post" action="/admin/login" autocomplete="off">
+      <label class="field-label" for="password">Admin password</label>
+      <input
+        class="input"
+        id="password"
+        name="password"
+        type="password"
+        required
+        autofocus
+        placeholder="Enter owner password"
+      >
+      {% if error %}
+      <p class="login-error" role="alert">{{ error }}</p>
+      {% endif %}
+      <div class="login-submit-wrap">
+        <button type="submit" class="adm-btn adm-btn-primary adm-btn-full">Sign In</button>
+      </div>
+    </form>
+
+    <p class="login-footer">Powered by <strong>pixoraa.ai</strong></p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{{ title }} · {{ brand.business.en }}</title>
+  <link rel="icon" href="{{ url_for('static', filename='mark.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/scan.css') }}">
+</head>
+<body class="scan-body">
+  <div class="scan-shell">
+    <main class="scan-card">
+      <header class="scan-header">
+        <img class="brand-crest" src="{{ url_for('static', filename='mark.svg') }}" alt="" width="44" height="44">
+        <div class="brand-info">
+          <h1 class="brand-title">{{ brand.business.en }}</h1>
+          <p class="brand-sub">{{ brand.branch.en }}</p>
+        </div>
+      </header>
+      <div class="scan-body-inner paused-panel">
+        <div class="paused-icon" aria-hidden="true">{{ '⏸' if status_code == 410 else '!' }}</div>
+        <h2 class="scan-heading">{{ title }}</h2>
+        <p class="scan-subtext">{{ message }}</p>
+        {% if show_google %}
+        <div class="cta-stack">
+          <a class="btn btn-primary" href="{{ brand.review_url }}" rel="noopener noreferrer">Open Google directly</a>
+          <a class="btn btn-secondary" href="{{ brand.profile_url }}" rel="noopener noreferrer">View Google profile</a>
+        </div>
+        {% endif %}
+      </div>
+      <footer class="scan-footer">
+        <p class="powered-by">Powered by <strong>pixoraa.ai</strong></p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin Dashboard · SystemJ · {{ brand.business.en }}</title>
+  <link rel="icon" href="{{ url_for('static', filename='mark.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body class="admin-body">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-brand">
+        <img src="{{ url_for('static', filename='mark.svg') }}" alt="" width="38" height="38">
+        <div>
+          <h1 class="topbar-title">SystemJ · {{ brand.business.en }}</h1>
+          <p class="topbar-sub">{{ brand.branch.en }} · Owner Dashboard</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="env-badge" id="backend-badge">{{ dashboard.backend }}</span>
+        <a class="adm-btn adm-btn-ghost adm-btn-sm" href="/r" target="_blank" rel="noopener noreferrer">Open Preview ↗</a>
+        <button type="button" class="adm-btn adm-btn-ghost adm-btn-sm" id="refresh-btn">Refresh</button>
+        <form method="post" action="/admin/logout" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="adm-btn adm-btn-gold adm-btn-sm">Logout</button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <div class="alert-banner is-danger" id="exhausted-banner" {% if not dashboard.exhausted %}hidden{% endif %}>
+      <div>
+        <strong>Starter inventory exhausted.</strong>
+        No unused neutral starters remain. Add new unique bilingual entries below. Customers can still write freely or go directly to Google.
+      </div>
+    </div>
+
+    <div class="alert-banner" id="public-url-warning" {% if customer_url %}hidden{% endif %}>
+      <div>
+        <strong>PUBLIC_URL is not configured as a permanent HTTPS origin.</strong>
+        Set <code>PUBLIC_URL</code> (e.g. <code>https://your-project.vercel.app</code>) to generate the printable QR code. Localhost QR codes are disabled for safety.
+      </div>
+    </div>
+
+    <!-- System Power + QR Card -->
+    <section class="hero-grid">
+      <div class="card">
+        <div class="power-row">
+          <div>
+            <span class="status-pill {{ 'is-on' if dashboard.active else 'is-off' }}" id="status-pill">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="status-text">{{ 'ACTIVE · Accepting Scans' if dashboard.active else 'PAUSED · Closed to Customers' }}</span>
+            </span>
+            <p class="power-meta" id="status-updated">
+              {% if dashboard.updated_at %}Last updated: {{ dashboard.updated_at }}{% else %}Campaign: {{ dashboard.campaign_id }}{% endif %}
+            </p>
+          </div>
+          <button
+            type="button"
+            class="adm-btn {{ 'adm-btn-danger' if dashboard.active else 'adm-btn-primary' }}"
+            id="power-toggle-btn"
+            data-next="{{ 'off' if dashboard.active else 'on' }}"
+          >
+            {{ 'Turn OFF System' if dashboard.active else 'Turn ON System' }}
+          </button>
+        </div>
+
+        <div class="url-box">
+          <label class="field-label" for="customer-url-input">Permanent Customer QR URL</label>
+          <div class="url-row">
+            <input
+              id="customer-url-input"
+              class="input url-input"
+              type="text"
+              readonly
+              value="{{ customer_url if customer_url else 'Set PUBLIC_URL to enable permanent QR URL' }}"
+            >
+            <button type="button" class="adm-btn adm-btn-outline" id="copy-url-btn" {% if not customer_url %}disabled{% endif %}>
+              Copy URL
+            </button>
+          </div>
+        </div>
+
+        <p class="honesty-note">
+          <strong>Accuracy note:</strong> Clipboard copy events and Google redirect events track interactions on this app only. They are <strong>never</strong> confirmed Google reviews or star ratings. Turning OFF pauses new previews and <code>/go</code> redirects while preserving all history.
+        </p>
+      </div>
+
+      <div class="card qr-card">
+        <h2 class="card-title">Printable Store QR</h2>
+        <p class="card-sub">Points permanently to your customer URL — never regenerated randomly.</p>
+        <div class="qr-frame" id="qr-frame">
+          {% if dashboard.active and customer_url %}
+            <img id="qr-img" src="/admin/qr.png" alt="Mallick Jewellers Customer Review QR">
+          {% else %}
+            <div class="qr-placeholder" id="qr-placeholder">
+              {% if not customer_url %}
+                Set <code>PUBLIC_URL</code> to a permanent HTTPS domain to generate the printable QR.
+              {% else %}
+                Turn ON the system to display the printable QR code.
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+        <div class="qr-downloads">
+          <a
+            class="adm-btn adm-btn-primary adm-btn-sm"
+            id="download-png-btn"
+            href="/admin/qr.png?download=1"
+            {% if not (dashboard.active and customer_url) %}hidden{% endif %}
+          >Download PNG</a>
+          <a
+            class="adm-btn adm-btn-outline adm-btn-sm"
+            id="download-svg-btn"
+            href="/admin/qr.svg?download=1"
+            {% if not (dashboard.active and customer_url) %}hidden{% endif %}
+          >Download SVG</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Real Analytics Metrics -->
+    <section class="metrics-grid" aria-label="Usage metrics">
+      <div class="metric-card">
+        <p class="metric-label">Preview Requests</p>
+        <p class="metric-value" id="m-preview">{{ dashboard.stats.preview_requests }}</p>
+        <p class="metric-hint">Total requests received</p>
+      </div>
+      <div class="metric-card">
+        <p class="metric-label">Unique Drafts Issued</p>
+        <p class="metric-value" id="m-issued">{{ dashboard.stats.drafts_issued }}</p>
+        <p class="metric-hint">Reserved, non-repeating IDs</p>
+      </div>
+      <div class="metric-card">
+        <p class="metric-label">Remaining Starters</p>
+        <p class="metric-value" id="m-remaining">{{ dashboard.stats.remaining_drafts }}</p>
+        <p class="metric-hint" id="m-total-hint">of {{ dashboard.stats.total_inventory }} total</p>
+      </div>
+      <div class="metric-card">
+        <p class="metric-label">Clipboard Copies</p>
+        <p class="metric-value" id="m-copies">{{ dashboard.stats.clipboard_success }}</p>
+        <p class="metric-hint">Not confirmed reviews</p>
+      </div>
+      <div class="metric-card">
+        <p class="metric-label">Google Redirects</p>
+        <p class="metric-value" id="m-redirects">{{ dashboard.stats.redirects }}</p>
+        <p class="metric-hint">Not confirmed reviews</p>
+      </div>
+      <div class="metric-card">
+        <p class="metric-label">Language Split</p>
+        <p class="metric-value" id="m-lang-total">{{ dashboard.stats.lang_en + dashboard.stats.lang_bn }}</p>
+        <div class="lang-bar-track" aria-hidden="true">
+          <div class="lang-bar-en" id="lang-bar-en"></div>
+          <div class="lang-bar-bn" id="lang-bar-bn"></div>
+        </div>
+        <div class="lang-legend">
+          <span id="lang-en-label">EN: {{ dashboard.stats.lang_en }}</span>
+          <span id="lang-bn-label">BN: {{ dashboard.stats.lang_bn }}</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Inventory Manager & Activity Feed -->
+    <section class="workspace-grid">
+      <div class="card">
+        <h2 class="card-title">Review Starter Inventory</h2>
+        <p class="card-sub">
+          Unique, neutral bilingual starters (no fabricated purchases, prices, or opinions). Add new entries anytime without losing history.
+        </p>
+
+        <form class="add-form" id="add-starter-form">
+          <div class="add-form-row">
+            <div>
+              <label class="field-label" for="new-en">English (neutral visit statement)</label>
+              <textarea id="new-en" class="input textarea-input" required placeholder="e.g. I stopped by Mallick Jewellers in Amta on Howrah–Amta Road."></textarea>
+            </div>
+            <div>
+              <label class="field-label" for="new-bn">Bengali (বাংলা)</label>
+              <textarea id="new-bn" class="input textarea-input" required placeholder="e.g. আমি আমতার মল্লিক জুয়েলার্সে গিয়েছিলাম।"></textarea>
+            </div>
+          </div>
+          <div class="url-row url-row-center">
+            <input id="new-id" class="input new-id-input" type="text" placeholder="Optional custom ID (auto if blank)">
+            <button type="submit" class="adm-btn adm-btn-primary">Add Starter</button>
+            <p class="form-msg" id="add-msg" role="status"></p>
+          </div>
+        </form>
+
+        <div class="toolbar">
+          <div class="filter-pills" role="group" aria-label="Filter starters">
+            <button type="button" class="filter-pill is-active" data-filter="all">All</button>
+            <button type="button" class="filter-pill" data-filter="available">Available</button>
+            <button type="button" class="filter-pill" data-filter="issued">Issued</button>
+            <button type="button" class="filter-pill" data-filter="custom">Custom</button>
+          </div>
+          <input id="inv-search" class="input search-input" type="search" placeholder="Search ID, English or Bengali…">
+        </div>
+
+        <div class="table-scroll">
+          <table class="inv-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Review Text</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="inv-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Recent Activity</h2>
+        <p class="card-sub">Live anonymized events (no customer personal data stored).</p>
+        <ul class="activity-list" id="activity-list"></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="admin-footer">
+    SystemJ · Mallick Jewellers ({{ brand.branch.en }}) · Powered by <strong>pixoraa.ai</strong>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script id="admin-config" type="application/json">{{ admin_cfg | tojson }}</script>
+  <script src="{{ url_for('static', filename='js/admin.js') }}" defer></script>
+</body>
+</html>
