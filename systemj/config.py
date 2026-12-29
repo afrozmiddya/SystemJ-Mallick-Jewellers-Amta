@@ -107,10 +107,12 @@ def load_settings(overrides: dict | None = None) -> Settings:
 
     is_vercel = bool(env.get("VERCEL"))
     raw_public_url = env.get("PUBLIC_URL", "").strip()
+    if not raw_public_url and is_vercel and env.get("VERCEL_ENV") == "production":
+        raw_public_url = "https://systemj-mallick-jewellers-amta.vercel.app"
     public_origin = validate_public_origin(raw_public_url)
 
     campaign_id = env.get("CAMPAIGN_ID", "amta-v1").strip() or "amta-v1"
-    if is_vercel and not env.get("CAMPAIGN_ID", "").strip().startswith("amta-"):
+    if is_vercel and not campaign_id.startswith("amta-"):
         raise ValueError("Set a dedicated amta- campaign namespace.")
     if not _CAMPAIGN_RE.match(campaign_id):
         raise ValueError("CAMPAIGN_ID must contain only letters, digits, '.', '_', or '-' (max 64 chars).")

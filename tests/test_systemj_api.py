@@ -370,9 +370,23 @@ def test_vercel_and_redis_failure_fail_closed(tmp_path: Path) -> None:
 
 
 def test_amta_requires_own_namespace_on_vercel(tmp_path):
-    for campaign in (None, "other-shop"):
-        with pytest.raises(ValueError, match="amta-"):
-            _make_app(tmp_path, VERCEL="1", CAMPAIGN_ID=campaign)
+    with pytest.raises(ValueError, match="amta-"):
+        _make_app(tmp_path, VERCEL="1", CAMPAIGN_ID="other-shop")
+
+
+@pytest.mark.parametrize("missing", [None, "", "  "])
+def test_unconfigured_vercel_boot(tmp_path, missing):
+    app = _make_app(tmp_path, VERCEL="1", VERCEL_ENV="production", CAMPAIGN_ID=missing,
+                    PUBLIC_URL=missing, ADMIN_PASSWORD=None, KV_REST_API_URL=None,
+                    KV_REST_API_TOKEN=None)
+    cfg = app.extensions["settings"]
+    assert cfg.campaign_id == "amta-v1"
+    assert cfg.customer_url == TEST_ORIGIN + "/r"
+    assert cfg.storage_backend == "upstash-redis"
+    client = app.test_client()
+    assert client.get("/health").get_json()["storage_ok"] is False
+    assert b"Open Google directly" in client.get("/r").data
+    assert client.get("/admin/api/dashboard").status_code == 401
 
 
 def test_amta_store_isolation(tmp_path):

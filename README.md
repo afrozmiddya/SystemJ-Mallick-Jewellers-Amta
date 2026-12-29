@@ -86,10 +86,10 @@ Log in with `ADMIN_PASSWORD`, turn the system **ON**, and open `/r`. Note: `PUBL
 | Variable | Required | Description |
 | --- | --- | --- |
 | `ADMIN_PASSWORD` | **Yes** | Owner login password (**min 12 chars**; use 24+ random chars in production). Never committed. |
-| `PUBLIC_URL` | **Yes (Prod)** | Permanent HTTPS origin **with no path/query/fragment**, e.g. `https://systemj-mallick-jewellers-amta.vercel.app`. QR always points to `{PUBLIC_URL}/r`. |
+| `PUBLIC_URL` | Optional on the default Amta production domain | Permanent HTTPS origin **with no path/query/fragment**, e.g. `https://systemj-mallick-jewellers-amta.vercel.app`. QR always points to `{PUBLIC_URL}/r`. |
 | `UPSTASH_REDIS_REST_URL` | **Yes (Prod)** | Upstash Redis REST endpoint (`https://...`). Vercel Marketplace KV alias `KV_REST_API_URL` is also supported. |
 | `UPSTASH_REDIS_REST_TOKEN` | **Yes (Prod)** | Writable Upstash Redis REST token. Alias `KV_REST_API_TOKEN` is also supported. |
-| `CAMPAIGN_ID` | Required on Vercel | Namespace key for Redis/SQLite state (default: `amta-v1`). Changing it isolates a new campaign without wiping old history. |
+| `CAMPAIGN_ID` | Optional | Namespace key for Redis/SQLite state (default: `amta-v1`). Changing it isolates a new campaign without wiping old history. |
 | `SESSION_SECRET` | Optional | Explicit HMAC signing secret for admin cookies (deterministically derived from `ADMIN_PASSWORD` across serverless invocations if omitted). |
 | `SESSION_TTL_SECONDS` | Optional | Admin session lifetime in seconds (default: `43200` = 12 hours). |
 | `RATE_LIMIT_PREVIEW_MAX` | Optional | Max `/api/preview` requests per window per IP (default: `30`). |
@@ -111,7 +111,7 @@ Log in with `ADMIN_PASSWORD`, turn the system **ON**, and open `/r`. Note: `PUBL
 
 2. **Deploy to Vercel:**
    - Create a separate Vercel Flask project from this standalone repository. The Flask entry point is `app.py`. Use `main` as the production branch.
-   - Use a new owner password and the Amta project's actual domain. Set an explicit campaign ID beginning with `amta-` on Vercel. Use a dedicated Upstash database exclusively for Amta. Do not reuse any credentials from other stores.
+   - Use a new owner password and the Amta project's actual domain. The campaign defaults to `amta-v1`. Overrides on Vercel must start with `amta-`. Use a dedicated Upstash database exclusively for Amta. Do not reuse any credentials from other stores.
    - Under **Settings → Environment Variables** (Production), add:
      - `ADMIN_PASSWORD`
      - `PUBLIC_URL` (your permanent assigned HTTPS domain, e.g. `https://your-project.vercel.app`)
