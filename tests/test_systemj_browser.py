@@ -105,11 +105,11 @@ def test_admin_flow_metrics_qr_inventory_and_responsiveness(live_systemj, browse
     assert page.locator("#customer-url-input").input_value() == "https://systemj-mallick-jewellers-amta.vercel.app/r"
 
     assert page.locator("#exhausted-banner").is_hidden()
-    page.locator(".promotions summary").click()
-    assert page.locator(".promo-list article").count() == 170
-    page.locator("#promo-search").fill("amta-copy-170")
-    assert page.locator(".promo-list article:visible").count() == 1
-    page.locator(".promotions summary").click()
+    assert page.locator("#m-remaining").inner_text() == "170"
+    assert page.locator("#inv-tbody tr").count() == 170
+    page.locator("#inv-search").fill("Every ornament has its own charm")
+    assert page.locator("#inv-tbody tr").count() == 1
+    page.locator("#inv-search").fill("")
 
     # Add a custom neutral starter from UI
     page.locator("#new-en").fill("I stopped by Mallick Jewellers while visiting Amta.")
@@ -151,8 +151,8 @@ def test_customer_responsive_above_fold_cta(live_systemj, browser, width: int, h
     page.wait_for_function("() => !document.getElementById('draft-text').disabled")
 
     assert page.evaluate("() => document.documentElement.scrollWidth > window.innerWidth") is False
-    assert page.locator("#draft-text").input_value() == ""
-    assert page.locator("#copy-btn").is_disabled()
+    assert page.locator("#draft-text").input_value().strip()
+    assert page.locator("#copy-btn").is_enabled()
 
     # Primary Copy & Continue CTA visible above the fold on 375x667, 390x844, 1920x1080
     if height >= 640:
@@ -172,10 +172,6 @@ def test_customer_bengali_refresh_edit_clipboard_success_and_failure(live_system
     ctx_adm = browser.new_context()
     p_adm = ctx_adm.new_page()
     _admin_login_and_activate(p_adm, srv.url)
-    p_adm.locator("#new-en").fill("My visit to Mallick Jewellers in Amta.")
-    p_adm.locator("#new-bn").fill("আমতায় মল্লিক জুয়েলার্সে আমার অভিজ্ঞতা।")
-    p_adm.locator('#add-starter-form button[type="submit"]').click()
-    p_adm.locator("#add-msg.is-ok").wait_for(state="visible")
     ctx_adm.close()
 
     # 1. Bengali detection + refresh persistence + language switch + real clipboard copy & redirect
@@ -190,15 +186,14 @@ def test_customer_bengali_refresh_edit_clipboard_success_and_failure(live_system
 
     assert page.locator("html").get_attribute("lang") == "bn"
     bn_starter = page.locator("#draft-text").input_value()
-    assert "মল্লিক জুয়েলার্স" in bn_starter
+    assert any("\u0980" <= c <= "\u09ff" for c in bn_starter)
     page.screenshot(path=str(SHOTS / "customer-bn-320.png"))
 
-    # Toggle BN -> EN translates the same bilingual starter
+    # Toggle BN -> EN preserves the same single-text entry
     page.locator("#lang-toggle").click()
     assert page.locator("html").get_attribute("lang") == "en"
     assert page.locator("#page-title").inner_text() == "Share your review"
-    assert page.locator("#draft-text").input_value() != bn_starter
-    assert "Amta" in page.locator("#draft-text").input_value()
+    assert page.locator("#draft-text").input_value() == bn_starter
 
     # Edit text & refresh — edits persist without consuming another starter
     custom = bn_starter + " Very clear display."

@@ -8,7 +8,7 @@
 
 Two clean, independent interfaces powered by Python Flask, SQLite (local), and Upstash Redis REST API (production on Vercel):
 
-1. **Customer Review Preview (`/`, `/r`)** — immediate, single-screen luxury mobile preview with a blank review field unless an admin adds a starter, `বাংলা / English` toggle, primary **Copy & Continue** CTA, and equal **Open Google directly** option. Zero questionnaires, mandatory typing, logins, ratings, or multi-step screens.
+1. **Customer Review Preview (`/`, `/r`)** — immediate, single-screen luxury mobile preview with one editable store suggestion when available, `বাংলা / English` toggle, primary **Copy & Continue** CTA, and equal **Open Google directly** option. Zero questionnaires, mandatory typing, logins, ratings, or multi-step screens.
 2. **Admin Dashboard (`/admin`)** — password-protected SaaS dashboard with session expiration & logout, live **ON/OFF** toggle, permanent QR preview & **PNG / SVG** download, **Copy Customer URL**, real usage analytics, language split, anonymized recent activity, and **dynamic neutral starter inventory management**.
 
 ---
@@ -32,7 +32,7 @@ Two clean, independent interfaces powered by Python Flask, SQLite (local), and U
 ```text
 app.py                  # Main Flask app factory & WSGI entrypoint
 brand.json              # Business metadata, review_url (#lrd intact), profile_url
-reviews.json            # 170 promotional texts excluded from customer drafts
+reviews.json            # 170 single-text suggestions in English, Bengali and Banglish
 systemj/
   config.py             # Env parsing, URL validation, secrets
   inventory.py          # Neutral starter validator, normalizer, SHA-256 hashing
@@ -148,4 +148,4 @@ python -m playwright install chromium
 
 ## Policy & Honest Scope Note
 
-Google asks merchants to avoid influencing review ratings or wording ([Contribution Policy](https://support.google.com/contributionpolicy/answer/7400114?hl=en)). SystemJ provides **strictly neutral, editable visit statements** with zero unverified purchases, prices, purity claims, sentiment, or star ratings, plus an equally accessible **Open Google directly** button. This tool is **not** represented as Google-approved.
+Google asks merchants to avoid influencing review ratings or wording ([Contribution Policy](https://support.google.com/contributionpolicy/answer/7400114?hl=en)). The supplied texts are store suggestions. Customers should describe their own visit and choose their own rating. They can also select **Open Google directly**. This tool is **not** represented as Google-approved.

@@ -63,17 +63,20 @@ def _set_power(client, csrf: str, power: str) -> None:
 
 
 def test_amta_inventory(tmp_path):
-    assert load_base_pool(ROOT / "reviews.json") == []
+    pool = load_base_pool(ROOT / "reviews.json")
+    assert len(pool) == 170
     client = _make_app(tmp_path).test_client()
     _set_power(client, _login(client), "on")
-    response = client.post("/api/preview", json={"id": str(uuid.uuid4()), "lang": "bn"})
-    assert response.get_json() == {"empty": True, "status": "empty"}
-
     dash = client.get("/admin/api/dashboard").get_json()
     assert not dash["exhausted"]
-    assert dash["stats"]["exhausted_hits"] == 0
-    assert b"amta-copy-001" not in client.get("/r").data
-    assert b"amta-copy-001" in client.get("/admin").data
+    assert dash["stats"]["remaining_drafts"] == dash["stats"]["total_inventory"] == 170
+    rid = str(uuid.uuid4())
+    first = client.post("/api/preview", json={"id": rid, "lang": "bn"}).get_json()
+    assert first["lang"] == "bn"
+    assert first["text"] == pool[int(first["id"])-1]["text"]
+    replay = client.post("/api/preview", json={"id": rid, "lang": "en"}).get_json()
+    assert replay["id"] == first["id"]
+    assert client.get("/admin/api/dashboard").get_json()["stats"]["remaining_drafts"] == 169
 
     # Custom validator still rejects duplicates and unverified claims when enforce_neutral=True
     with pytest.raises(ValueError, match="unverified claim"):
@@ -243,35 +246,19 @@ def test_50_concurrent_customers_zero_duplicate_allocations(tmp_path: Path, samp
     assert dash["stats"]["remaining_drafts"] == 55 - 50
 
 
-def test_language_preference_and_full_157_exhaustion_without_empty_hash_collision(tmp_path: Path) -> None:
-    single = tmp_path / "single.json"
-    single.write_text(json.dumps([{"id": str(i), "text": ("আমতার মল্লিক জুয়েলার্স" if i < 66 else "Mallick Jewellers in Amta") + str(i)} for i in range(157)]))
-    app = _make_app(tmp_path, RATE_LIMIT_PREVIEW_MAX="500", REVIEWS_PATH=str(single))
-    client = app.test_client()
-    csrf = _login(client)
-    _set_power(client, csrf, "on")
-
-    seen: set[str] = set()
-    # First 66 BN requests must all return Bengali-script entries
-    for _ in range(66):
-        res = client.post("/api/preview", json={"id": str(uuid.uuid4()), "lang": "bn"}).get_json()
-        assert res["status"] == "new"
-        assert res["lang"] == "bn"
-        assert res["text"]
-        assert res["id"] not in seen
-        seen.add(res["id"])
-
-    # Remaining 91 requests return English/Banglish entries
-    for _ in range(91):
-        res = client.post("/api/preview", json={"id": str(uuid.uuid4()), "lang": "en"}).get_json()
-        assert res["status"] == "new"
-        assert res["lang"] == "en"
-        assert res["id"] not in seen
-        seen.add(res["id"])
-
-    assert len(seen) == 157
-    empty_res = client.post("/api/preview", json={"id": str(uuid.uuid4()), "lang": "bn"}).get_json()
-    assert empty_res["empty"] is True
+def test_amta_full_inventory(tmp_path):
+    client = _make_app(tmp_path, RATE_LIMIT_PREVIEW_MAX="500").test_client()
+    _set_power(client, _login(client), "on")
+    pool = load_base_pool(ROOT / "reviews.json")
+    remaining = {entry["id"]: entry for entry in pool}
+    for lang in ("bn", "en"):
+        for _ in range(sum(entry["lang"] == lang for entry in pool)):
+            res = client.post("/api/preview", json={"id": str(uuid.uuid4()), "lang": lang}).get_json()
+            assert res["status"] == "new" and res["lang"] == lang
+            assert remaining.pop(res["id"])["text"] == res["text"]
+    assert not remaining
+    assert client.post("/api/preview", json={"id": str(uuid.uuid4()), "lang": "bn"}).get_json()["empty"]
+    assert client.get("/admin/api/dashboard").get_json()["exhausted"]
 
 
 def test_exhaustion_bot_ignore_and_custom_starter_management(tmp_path: Path) -> None:
@@ -412,12 +399,8 @@ def test_amta_store_isolation(tmp_path):
     assert "8537138701565752523" in a.get("/r").get_data(as_text=True)
 
 
-def test_amta_promotional_copy_is_preserved_outside_review_pool():
-
-    source = ROOT / "reviews.json"
-    catalog = json.loads(source.read_text(encoding="utf-8"))
-    copy = [item for item in catalog if item.get("kind") == "promotional"]
-    assert [item["id"] for item in copy] == [f"amta-copy-{i:03d}" for i in range(1, 171)]
-    assert len({item["text"].strip() for item in copy}) == 170
-    assert len({item["id"] for item in catalog}) == len(catalog)
-    assert len(catalog) == 170
+def test_amta_catalog_format():
+    rows = json.loads((ROOT / "reviews.json").read_text(encoding="utf-8"))
+    assert [item["id"] for item in rows] == list(range(1, 171))
+    assert all(set(row) == {"id", "text"} for row in rows)
+    assert len({row["text"].strip() for row in rows}) == 170

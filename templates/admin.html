@@ -36,7 +36,7 @@
     <div class="alert-banner is-danger" id="exhausted-banner" {% if not dashboard.exhausted %}hidden{% endif %}>
       <div>
         <strong>Starter inventory exhausted.</strong>
-        No unused neutral starters remain. Add new unique bilingual entries below. Customers can still write freely or go directly to Google.
+        No unused starters remain. Add new unique bilingual entries below. Customers can still write freely or go directly to Google.
       </div>
     </div>
 
@@ -165,26 +165,12 @@
       </div>
     </section>
 
-    {% if promotions %}
-    <details class="card promotions">
-      <summary class="card-title">Promotional messages ({{ promotions|length }})</summary>
-      <p class="card-sub">Only admins can see these messages. They are excluded from customer review drafts.</p>
-      <input class="input" id="promo-search" type="search" aria-label="Search promotional messages" placeholder="Search by number or text…">
-      <p id="promo-count" class="metric-hint" role="status">{{ promotions|length }} messages</p>
-      <div class="promo-list">
-        {% for item in promotions %}
-        <article><strong>{{ item.id }}</strong><p>{{ item.text }}</p></article>
-        {% endfor %}
-      </div>
-    </details>
-    {% endif %}
-
     <!-- Inventory Manager & Activity Feed -->
     <section class="workspace-grid">
       <div class="card">
         <h2 class="card-title">Review Starter Inventory</h2>
         <p class="card-sub">
-          Unique, neutral bilingual starters (no fabricated purchases, prices, or opinions). Add new entries anytime without losing history.
+          Each scan receives one unused suggestion when available. Customers can edit it or go directly to Google.
         </p>
 
         <form class="add-form" id="add-starter-form">

@@ -765,10 +765,3 @@ body.login-body {
     padding: 15px;
   }
 }
-
-.promotions summary { cursor: pointer; margin: 0; }
-.promotions[open] summary { margin-bottom: 8px; }
-.promo-list { max-height: 22rem; overflow: auto; overflow-wrap: anywhere; }
-.promo-list article { border-top: 1px solid var(--border); padding: 12px 0; }
-.promo-list strong { font-size: .8rem; }
-.promo-list p { margin: 4px 0; line-height: 1.6; }

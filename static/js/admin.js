@@ -15,20 +15,6 @@
     return document.getElementById(id);
   }
 
-  const promoSearch = el("promo-search");
-  if (promoSearch) {
-    const messages = document.querySelectorAll(".promo-list article");
-    promoSearch.addEventListener("input", () => {
-      const term = promoSearch.value.trim().toLowerCase().normalize();
-      let count = 0;
-      for (const row of messages) {
-        row.hidden = !row.textContent.toLowerCase().normalize().includes(term);
-        if (!row.hidden) count++;
-      }
-      el("promo-count").textContent = count + " of " + messages.length + " messages";
-    });
-  }
-
   function showToast(msg) {
     const t = el("toast");
     t.textContent = msg;
@@ -99,7 +85,7 @@
     el("m-preview").textContent = String(s.preview_requests);
     el("m-issued").textContent = String(s.drafts_issued);
     el("m-remaining").textContent = String(s.remaining_drafts);
-    el("m-total-hint").textContent = s.total_inventory ? `of ${s.total_inventory} total` : "Customers write their own reviews";
+    el("m-total-hint").textContent = `of ${s.total_inventory} total`;
     el("m-copies").textContent = String(s.clipboard_success);
     el("m-redirects").textContent = String(s.redirects);
 
@@ -137,7 +123,7 @@
       const tr = document.createElement("tr");
       const td = document.createElement("td");
       td.colSpan = 4;
-      td.textContent = data.stats.total_inventory ? "No matching starter entries found." : "No starters configured. Customers can write in their own words.";
+      td.textContent = "No matching starter entries found.";
       tr.appendChild(td);
       tbody.appendChild(tr);
       return;

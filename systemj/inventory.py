@@ -224,18 +224,10 @@ def validate_pool(
     return cleaned
 
 
-def load_catalog(path: Path) -> tuple[list[dict[str, str]], list[dict[str, str]]]:
+def load_base_pool(path: Path) -> list[dict[str, str]]:
     """Load and validate base entries from reviews.json (verbatim wording preserved)."""
     raw = json.loads(path.read_text(encoding="utf-8"))
-    promotions = [item for item in raw if isinstance(item, dict) and item.get("kind") == "promotional"] if isinstance(raw, list) else []
-    # Only visit starters are eligible for the Google review flow.
-    if isinstance(raw, list):
-        raw = [item for item in raw if not isinstance(item, dict) or "kind" not in item]
-    return validate_pool(raw, min_entries=0, enforce_neutral=False), promotions
-
-
-def load_base_pool(path: Path) -> list[dict[str, str]]:
-    return load_catalog(path)[0]
+    return validate_pool(raw, min_entries=1, enforce_neutral=False)
 
 
 def load_brand(path: Path) -> dict[str, Any]:

@@ -15,7 +15,7 @@
     en: {
       toggle: "বাংলা",
       heading: "Share your review",
-      sub: "Edit freely to share your own experience before posting on Google.",
+      sub: "Store suggestion. Edit it to describe your own visit before copying.",
       label: "Editable review draft",
       placeholder: "Write your experience in your own words…",
       loading: "Preparing your editable starter…",
@@ -35,7 +35,7 @@
     bn: {
       toggle: "English",
       heading: "আপনার রিভিউ লিখুন",
-      sub: "Google-এ পোস্ট করার আগে আপনার নিজের অভিজ্ঞতা অনুযায়ী লেখাটি পরিবর্তন করুন।",
+      sub: "দোকানের প্রস্তাবিত লেখা। কপি করার আগে নিজের অভিজ্ঞতা অনুযায়ী বদলে নিন।",
       label: "সম্পাদনাযোগ্য রিভিউ খসড়া",
       placeholder: "আপনার নিজের ভাষায় অভিজ্ঞতা লিখুন…",
       loading: "আপনার জন্য একটি খসড়া আনা হচ্ছে…",
