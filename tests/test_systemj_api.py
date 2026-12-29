@@ -396,3 +396,20 @@ def test_amta_store_isolation(tmp_path):
     assert a.get("/go").headers["Location"].endswith("#lrd=0x3a02837934df5729:0x767a026ad910f4cb,3,,,,")
     assert b.get("/go").status_code == 410
     assert "8537138701565752523" in a.get("/r").get_data(as_text=True)
+
+
+def test_amta_promotional_copy_is_preserved_outside_review_pool(tmp_path, monkeypatch):
+    from scripts import build_reviews
+
+    source = ROOT / "reviews.json"
+    catalog = json.loads(source.read_text(encoding="utf-8"))
+    copy = [item for item in catalog if item.get("kind") == "promotional"]
+    assert [item["id"] for item in copy] == [f"amta-copy-{i:03d}" for i in range(1, 171)]
+    assert len({item["text"].strip() for item in copy}) == 170
+    assert len({item["id"] for item in catalog}) == len(catalog)
+    assert load_base_pool(source) == build_reviews.build_reviews()
+    target = tmp_path / "reviews.json"
+    target.write_bytes(source.read_bytes())
+    monkeypatch.setattr(build_reviews, "ROOT", tmp_path)
+    build_reviews.main()
+    assert target.read_bytes() == source.read_bytes()

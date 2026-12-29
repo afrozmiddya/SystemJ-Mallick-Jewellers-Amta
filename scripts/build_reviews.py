@@ -59,8 +59,12 @@ def build_reviews() -> list[dict[str, str]]:
 def main() -> int:
     pool = build_reviews()
     out_path = ROOT / "reviews.json"
+    catalog = list(pool)
+    if out_path.exists():
+        existing = json.loads(out_path.read_text(encoding="utf-8"))
+        catalog.extend(item for item in existing if "kind" in item)
     out_path.write_text(
-        json.dumps(pool, ensure_ascii=False, indent=2) + "\n",
+        json.dumps(catalog, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     print(f"Wrote {len(pool)} validated unique neutral bilingual starters to {out_path}")

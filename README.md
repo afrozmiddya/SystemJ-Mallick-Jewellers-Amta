@@ -32,7 +32,7 @@ Two clean, independent interfaces powered by Python Flask, SQLite (local), and U
 ```text
 app.py                  # Main Flask app factory & WSGI entrypoint
 brand.json              # Business metadata, review_url (#lrd intact), profile_url
-reviews.json            # 144 unique neutral bilingual starters
+reviews.json            # 144 bilingual visit starters and 170 promotional texts
 systemj/
   config.py             # Env parsing, URL validation, secrets
   inventory.py          # Neutral starter validator, normalizer, SHA-256 hashing
@@ -40,7 +40,7 @@ systemj/
   auth.py               # Signed expiring HttpOnly session cookies, CSRF & logout
   qr.py                 # High-contrast emerald PNG & SVG QR generator
 scripts/
-  build_reviews.py      # Deterministic 144-entry reviews.json builder & validator
+  build_reviews.py      # Rebuilds starters and retains tagged promotional copy
 templates/
   scan.html             # Single-screen luxury customer review preview
   admin_login.html      # Owner sign-in screen
